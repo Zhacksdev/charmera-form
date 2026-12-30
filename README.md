@@ -1,90 +1,51 @@
-# Chamera Form - Wear your memories
+# Charmera order site
 
-Form pemesanan charm bracelet dan gantungan kunci foto untuk Chamera photobooth.
+Order site for Charmera, which sells charm bracelets and photo keychains. Customers design a set, pay by QRIS and follow their order. The owner runs the shop from an admin page.
 
-## Tech Stack
+**Live site:** [charmera-form.vercel.app](https://charmera-form.vercel.app)
 
-- **Framework**: Next.js 16 with App Router
-- **Database**: Supabase (PostgreSQL)
-- **Styling**: Tailwind CSS
-- **Deployment**: Vercel
+![Charmera order page with three bracelet packages and a list of chosen charms](docs/preview.jpg)
 
-## Setup
+## Features
 
-### 1. Clone & Install
+**For customers**
 
-```bash
-npm install
-```
+- Build a bracelet charm by charm, or a keychain from an uploaded photo that can be cropped on the page
+- See the total while choosing, then pay by QRIS and upload the proof
+- Track an order with its code and the WhatsApp number used at checkout
 
-### 2. Setup Supabase
+**For the owner, at `/admin`**
 
-1. Buat project baru di [supabase.com](https://supabase.com)
-2. Jalankan SQL di `supabase/schema.sql` di SQL Editor Supabase
-3. Copy URL dan keys dari Project Settings > API
+- Orders and their status, with CSV import and export
+- Finance dashboard, packages, charms, stock and shop settings
 
-### 3. Environment Variables
+## Built with
 
-Copy `.env.example` ke `.env.local`:
+Next.js 16 (App Router and Server Actions), React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL and file storage), Vercel.
 
-```bash
-cp .env.example .env.local
-```
+## Security
 
-Isi dengan nilai dari Supabase:
+- Row level security lets visitors read active packages and charms, and create orders. They cannot read orders.
+- Order tracking runs on the server. It needs the order code and the matching WhatsApp number, and returns only what the customer needs.
+- The admin password lives in the environment, and the session is a signed, HTTP-only cookie.
 
-```
-NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-```
+## Run it locally
 
-### 4. Aset desain
+1. Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor.
+2. Create `.env.local`:
 
-Ilustrasi asli ada di `assets/*.svg` (ekspor Figma, ukurannya besar). Versi web-nya sudah ada di `public/assets` dan `public/charms`. Kalau SVG di `assets/` diganti, jalankan ulang:
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   SUPABASE_SERVICE_ROLE_KEY=
+   ADMIN_PASSWORD=
+   ```
 
-```bash
-node scripts/export-assets.mjs
-```
+3. Start the site at `http://localhost:3000`:
 
-Gambar QRIS: taruh di `public/assets/qris.png`, atau isi URL-nya di admin > Pengaturan.
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-### 5. Run Development
-
-```bash
-npm run dev
-```
-
-Buka [http://localhost:3000](http://localhost:3000)
-
-## Deploy to Vercel
-
-1. Push ke GitHub
-2. Import di Vercel
-3. Add environment variables di Vercel dashboard
-
-## Struktur
-
-```
-src/
-├── app/
-│   ├── page.tsx          # Form pemesanan
-│   ├── admin/page.tsx    # Admin panel
-│   ├── layout.tsx        # Root layout
-│   └── globals.css       # Styling
-├── lib/
-│   └── supabase.ts       # Supabase client
-public/
-└── assets/
-    └── logo.png          # Logo Chamera
-```
-
-## Admin Panel
-
-Akses di `/admin`. Default password: `admin123` (ganti di settings).
-
-Fitur:
-- Lihat & update status pesanan
-- Kelola paket (tambah/edit/hapus)
-- Kelola charm
-- Pengaturan form (slot, password, WhatsApp)
+The web images in `public/` are generated from the Figma exports in `assets/`. After replacing an SVG there, run `node scripts/export-assets.mjs`.
